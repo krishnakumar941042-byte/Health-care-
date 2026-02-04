@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcarerx | Modern Pharmacy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #050511;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --cyan: #00f3ff;
+            --pink: #bc13fe;
+            --green: #00ff9d;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Rajdhani', sans-serif; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 5%; position: fixed; width: 100%; top: 0; z-index: 1000;
+            backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass-border);
+            background: rgba(5, 5, 17, 0.9);
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+        .logo span { color: var(--cyan); }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 1.5rem; transition: 0.3s; }
+
+        .cart-btn {
+            position: relative; cursor: pointer; font-size: 1.2rem; color: var(--cyan);
+            border: 1px solid var(--glass-border); padding: 10px 15px; border-radius: 5px;
+            transition: 0.3s;
+        }
+        .badge {
+            position: absolute; top: -8px; right: -8px; background: var(--pink); color: white;
+            font-size: 0.7rem; padding: 2px 6px; border-radius: 50%; font-weight: bold;
+        }
+
+        /* --- Layout --- */
+        section { padding: 6rem 10%; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+        h2 { font-size: 3rem; margin-bottom: 3rem; text-align: center; }
+        h2 span { border-bottom: 3px solid var(--pink); }
+
+        /* --- Hero --- */
+        .hero { flex-direction: row; justify-content: space-between; align-items: center; padding-top: 120px; }
+        .hero h1 { font-size: 5rem; line-height: 0.9; text-transform: uppercase; margin-bottom: 1rem; }
+        .hero .highlight { color: var(--cyan); text-shadow: 0 0 20px rgba(0,243,255,0.5); }
+        .hero p { color: var(--text-muted); max-width: 500px; margin-bottom: 2rem; border-left: 4px solid var(--pink); padding-left: 1rem; }
+        
+        .hero-visual { width: 400px; height: 500px; perspective: 1000px; position: relative; }
+        .glass-card {
+            background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(20px);
+            padding: 2rem; border-radius: 15px; transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); width: 100%; transition: 0.1s;
+        }
+
+        /* --- SHOP / MEDICINES --- */
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        
+        .product-card {
+            background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border);
+            border-radius: 15px; overflow: hidden; transition: 0.3s; position: relative;
+        }
+        .product-card:hover { transform: translateY(-5px); border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,243,255,0.1); }
+        
+        .p-img { width: 100%; height: 200px; object-fit: cover; opacity: 0.9; transition: 0.3s; }
+        .product-card:hover .p-img { opacity: 1; }
+        
+        .p-info { padding: 1.5rem; }
+        .p-cat { color: var(--pink); font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+        .p-title { font-size: 1.4rem; margin: 5px 0; }
+        .p-price { font-size: 1.2rem; color: var(--cyan); font-weight: bold; }
+        
+        .add-btn {
+            width: 100%; padding: 10px; background: transparent; border: 1px solid var(--text-muted);
+            color: white; margin-top: 10px; cursor: pointer; transition: 0.3s; font-weight: bold;
+        }
+        .add-btn:hover { background: var(--cyan); color: black; border-color: var(--cyan); box-shadow: 0 0 15px var(--cyan); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 2000; backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: #0a0a14; border: 1px solid var(--cyan); width: 90%; max-width: 500px;
+            padding: 2rem; border-radius: 15px; position: relative; box-shadow: 0 0 50px rgba(0,243,255,0.2);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .close-btn { position: absolute; top: 15px; right: 15px; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; }
+        
+        /* Payment Specific */
+        .pay-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+        .pay-tab { padding: 8px 15px; color: #888; cursor: pointer; border: 1px solid transparent; border-radius: 5px; }
+        .pay-tab.active { color: var(--cyan); border-color: var(--cyan); background: rgba(0, 243, 255, 0.1); }
+        .pay-content { display: none; }
+        .pay-content.active { display: block; }
+        .pay-input { width: 100%; padding: 10px; margin-bottom: 10px; background: transparent; border: 1px solid #333; color: white; border-radius: 5px; }
+        .pay-btn {
+            background: var(--green); color: black; width: 100%; padding: 15px; border: none; font-weight: bold;
+            font-size: 1.1rem; cursor: pointer; margin-top: 15px;
+        }
+
+        /* --- RECEIPT STYLE (White Paper Look) --- */
+        #receipt-content {
+            background: white; color: black; padding: 20px; font-family: 'Courier New', monospace;
+            border-radius: 5px; display: none; margin-top: 20px;
+        }
+        .r-header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
+        .r-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9rem; }
+        .r-table th { text-align: left; border-bottom: 1px solid #000; }
+        .r-table td { padding: 5px 0; }
+        .r-stamp { 
+            border: 2px solid green; color: green; padding: 5px; display: inline-block; 
+            transform: rotate(-5deg); font-weight: bold; margin-top: 10px; 
+        }
+
+        /* --- AI Chatbot --- */
+        .ai-float {
+            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            background: var(--cyan); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: black; cursor: pointer; z-index: 1500;
+            box-shadow: 0 0 30px var(--cyan);
+        }
+        .chat-window {
+            position: fixed; bottom: 100px; right: 30px; width: 320px; height: 450px;
+            background: rgba(10, 10, 20, 0.95); border: 1px solid var(--pink); border-radius: 15px;
+            display: none; flex-direction: column; overflow: hidden; z-index: 1500; backdrop-filter: blur(10px);
+        }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; max-width: 80%; }
+        .bot { background: rgba(255,255,255,0.1); border-left: 2px solid var(--cyan); align-self: flex-start; }
+        .user { background: var(--cyan); color: black; align-self: flex-end; }
+        .chat-input { display: flex; border-top: 1px solid var(--glass-border); }
+        .chat-input input { flex: 1; background: transparent; border: none; padding: 15px; color: white; outline: none; }
+        .chat-input button { background: var(--pink); border: none; color: white; padding: 0 15px; cursor: pointer; }
+
+        @media(max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; }
+            .hero-visual { width: 100%; height: 300px; margin-top: 30px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">HEALTHCARE<span>RX</span></div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#shop">Medicine</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="cart-btn" onclick="openCart()">
+            <i class="fas fa-shopping-cart"></i> Cart
+            <span class="badge" id="cart-count">0</span>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Next Gen<span class="highlight" style="display:block; color:var(--cyan)">Pharmacy</span></h1>
+            <p>Order genuine medicines. Delivered in minutes.</p>
+            <button class="add-btn" style="width: auto; padding: 10px 30px; background: var(--cyan); color: black;" onclick="location.href='#shop'">ORDER NOW</button>
+        </div>
+        <div class="hero-visual tilt-element">
+            <div class="glass-card">
+                <i class="fas fa-pills" style="font-size: 3rem; color: var(--cyan); margin-bottom: 1rem;"></i>
+                <h3>First Aid Kit</h3>
+                <h2 style="margin: 20px 0; font-size: 2rem;">₹499</h2>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop">
+        <h2>Daily <span>Medicines</span></h2>
+        <div class="shop-grid" id="product-grid"></div>
+    </section>
+
+    <section id="services">
+        <h2>Our <span>Services</span></h2>
+        <div class="shop-grid">
+            <div class="product-card p-info" style="text-align: center;">
+                <i class="fas fa-truck-medical" style="font-size: 3rem; color: var(--pink); margin-bottom: 1rem;"></i>
+                <h3>Express Delivery</h3>
+            </div>
+            <div class="product-card p-info" style="text-align: center;">
+                <i class="fas fa-user-doctor" style="font-size: 3rem; color: var(--cyan); margin-bottom: 1rem;"></i>
+                <h3>Doctor Consult</h3>
+            </div>
+            <div class="product-card p-info" style="text-align: center;">
+                <i class="fas fa-file-prescription" style="font-size: 3rem; color: var(--green); margin-bottom: 1rem;"></i>
+                <h3>Upload Prescription</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2>Contact <span>Us</span></h2>
+        <div style="background: var(--glass); padding: 3rem; border-radius: 15px; border: 1px solid var(--glass-border); max-width: 800px; margin: auto; width: 100%;">
+            <div style="margin-bottom: 2rem; text-align: center;">
+                <p><i class="fas fa-phone-alt" style="color: var(--cyan);"></i> Support: +91 7060854626</p>
+                <p><i class="fas fa-envelope" style="color: var(--pink);"></i> Email: krishnakumar941042@gmail.com</p>
+            </div>
+            <form action="https://formsubmit.co/krishnakumar941042@gmail.com" method="POST">
+                <input type="hidden" name="_subject" value="New Inquiry from HealthcareRx">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="text" name="name" placeholder="Your Name" required style="width: 100%; padding: 10px; margin-bottom: 10px; background: transparent; border: 1px solid #333; color: white;">
+                <input type="email" name="email" placeholder="Your Email" required style="width: 100%; padding: 10px; margin-bottom: 10px; background: transparent; border: 1px solid #333; color: white;">
+                <textarea name="message" placeholder="Message / Medicine Request" required style="width: 100%; padding: 10px; margin-bottom: 10px; background: transparent; border: 1px solid #333; color: white; height: 100px;"></textarea>
+                <button type="submit" class="add-btn">SEND MESSAGE</button>
+            </form>
+        </div>
+    </section>
+
+    <form id="order-email-form" action="https://formsubmit.co/krishnakumar941042@gmail.com" method="POST" style="display:none;">
+        <input type="hidden" name="_subject" value="New Order Placed!">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+        <input type="text" name="Customer_Name" id="hidden-name">
+        <input type="email" name="email" id="hidden-email"> <input type="text" name="Customer_Phone" id="hidden-phone">
+        <input type="text" name="Order_Summary" id="hidden-details">
+        <input type="text" name="Total_Amount" id="hidden-total">
+        <input type="text" name="Payment_Mode" id="hidden-mode">
+    </form>
+
+    <div class="modal-overlay" id="cart-modal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModals()">&times;</span>
+            <h3 style="color: var(--cyan); margin-bottom: 1rem;">Your Cart</h3>
+            <div id="cart-items" style="max-height: 200px; overflow-y: auto; margin-bottom: 1rem;"></div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; border-top: 1px solid #333; padding-top: 10px;">
+                <span>Total:</span>
+                <span id="cart-total">₹0</span>
+            </div>
+            <button class="pay-btn" style="background: var(--cyan);" onclick="openPayment()">PROCEED TO CHECKOUT</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModals()">&times;</span>
+            <h3 style="color: var(--green); text-align: center; margin-bottom: 15px;">Secure Checkout</h3>
+            
+            <div id="payment-form-area">
+                <input type="text" id="cust-name" placeholder="Customer Name" class="pay-input">
+                <input type="email" id="cust-email" placeholder="Customer Email (for Bill)" class="pay-input">
+                <input type="tel" id="cust-phone" placeholder="Mobile Number" class="pay-input">
+
+                <div class="pay-tabs">
+                    <div class="pay-tab active" onclick="switchTab('upi')">UPI / QR</div>
+                    <div class="pay-tab" onclick="switchTab('card')">Card</div>
+                    <div class="pay-tab" onclick="switchTab('cod')">Cash</div>
+                </div>
+
+                <div id="upi" class="pay-content active" style="text-align: center;">
+                    <div style="width: 150px; height: 150px; background: white; margin: 10px auto; display: flex; align-items: center; justify-content: center;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=7060854626&pn=KrishnaKumar" alt="QR Code">
+                    </div>
+                    <h4 style="letter-spacing: 2px;">7060854626</h4>
+                    <small style="color: #666;">Paytm / GPay / PhonePe</small>
+                </div>
+
+                <div id="card" class="pay-content">
+                    <input type="text" placeholder="Card Number" class="pay-input">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="MM/YY" class="pay-input">
+                        <input type="text" placeholder="CVV" class="pay-input">
+                    </div>
+                </div>
+
+                <div id="cod" class="pay-content">
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-hand-holding-dollar" style="font-size: 3rem; color: var(--green);"></i>
+                        <p style="margin-top: 15px;">Pay Cash on Delivery</p>
+                    </div>
+                </div>
+
+                <button class="pay-btn" onclick="processPayment()">GENERATE BILL & ORDER</button>
+            </div>
+
+            <div id="receipt-content">
+                <div class="r-header">
+                    <h2>HEALTHCARE RX</h2>
+                    <p>Agra, Uttar Pradesh</p>
+                    <p>Ph: 7060854626</p>
+                </div>
+                <p><strong>Date:</strong> <span id="r-date"></span></p>
+                <p><strong>Customer:</strong> <span id="r-name"></span></p>
+                <p><strong>Email:</strong> <span id="r-email"></span></p>
+                <p><strong>Phone:</strong> <span id="r-phone"></span></p>
+                
+                <table class="r-table">
+                    <thead><tr><th>Item</th><th>Price</th></tr></thead>
+                    <tbody id="r-items"></tbody>
+                </table>
+                
+                <div style="text-align: right; font-weight: bold; font-size: 1.2rem;">
+                    TOTAL: <span id="r-total"></span>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div class="r-stamp">PAID: <span id="r-mode"></span></div>
+                    <p style="margin-top: 10px; font-size: 0.8rem;">Bill Sent to Email!</p>
+                </div>
+                <button class="add-btn" style="background: black; color: white; margin-top: 10px;" onclick="closeModals()">CLOSE</button>
+                <button class="add-btn" style="background: #333; color: white; margin-top: 5px;" onclick="window.print()">PRINT</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="ai-float" onclick="toggleChat()"><i class="fas fa-robot"></i></div>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">Dr. AI <span style="margin-left: auto; cursor: pointer;" onclick="toggleChat()">&times;</span></div>
+        <div class="chat-body" id="chat-body"><div class="msg bot">Hello! Describe your symptoms.</div></div>
+        <div class="chat-input">
+            <input type="text" id="ai-input" placeholder="Type here..." onkeypress="handleEnter(event)">
+            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const products = [
+            { id: 1, name: "Dolo 650", price: 30, cat: "Fever", img: "https://lirp.cdn-website.com/69c0b277/dms3rep/multi/opt/Paracetamol+Dolo-650+Uses-+Side+Effects-+Composition+and+Price-1920w.jpg" },
+            { id: 2, name: "Benadryl", price: 110, cat: "Cough", img: "https://ik.imagekit.io/wlfr/wellness/images/products/201384-1.jpg" },
+            { id: 3, name: "Volini", price: 180, cat: "Pain", img: "https://rukminim2.flixcart.com/image/480/640/xif0q/allopathy/k/p/a/-original-imah3f85j7rnsvnh.jpeg?q=90" },
+            { id: 4, name: "Dettol", price: 65, cat: "Antiseptic", img: "https://t3.ftcdn.net/jpg/04/91/93/54/360_F_491935439_8JLcxHnIxnbBDr4NsewWGWF8XJ8CRQAi.jpg" },
+            { id: 5, name: "Eno", price: 10, cat: "Acidity", img: "https://t4.ftcdn.net/jpg/03/94/10/13/360_F_394101391_JjDxBulolhYFHyVsTSuxNKdFsxXIjOls.jpg" },
+            { id: 6, name: "Evion 400mg", price: 73, cat: "Vitamin D", img: "https://images.ctfassets.net/y8ubxzywcnh4/4bhAnzgY7Q4l5KF4cqwRWJ/db4770a5d505337134f98bafe930c06f/evion-400-blister_2x_v11.png" }
+        ];
+
+        let cart = [];
+        let currentPaymentMethod = 'upi';
+
+        // --- INIT ---
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = products.map(p => `
+            <div class="product-card tilt-element">
+                <img src="${p.img}" class="p-img">
+                <div class="p-info">
+                    <div class="p-cat">${p.cat}</div>
+                    <div class="p-title">${p.name}</div>
+                    <div class="p-price">₹${p.price}</div>
+                    <button class="add-btn" onclick="addToCart(${p.id})">ADD TO CART</button>
+                </div>
+            </div>
+        `).join('');
+
+        // --- CART ---
+        function addToCart(id) {
+            cart.push(products.find(p => p.id === id));
+            document.getElementById('cart-count').innerText = cart.length;
+            const btn = event.target;
+            const oldText = btn.innerText;
+            btn.innerText = "ADDED";
+            btn.style.background = "var(--green)";
+            setTimeout(() => { btn.innerText = oldText; btn.style.background = "transparent"; }, 800);
+        }
+
+        function openCart() {
+            const modal = document.getElementById('cart-modal');
+            const container = document.getElementById('cart-items');
+            const totalDisplay = document.getElementById('cart-total');
+            
+            if(cart.length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:#666;'>Empty</p>";
+                totalDisplay.innerText = "₹0";
+            } else {
+                let total = 0;
+                container.innerHTML = cart.map(item => {
+                    total += item.price;
+                    return `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>${item.name}</span><span style="color:var(--cyan)">₹${item.price}</span></div>`;
+                }).join('');
+                totalDisplay.innerText = "₹" + total;
+            }
+            modal.style.display = 'flex';
+        }
+
+        // --- PAYMENT & RECEIPT & EMAIL ---
+        function closeModals() {
+            document.getElementById('cart-modal').style.display = 'none';
+            document.getElementById('payment-modal').style.display = 'none';
+            document.getElementById('payment-form-area').style.display = 'block';
+            document.getElementById('receipt-content').style.display = 'none';
+        }
+
+        function openPayment() {
+            if(cart.length === 0) return alert("Cart is empty");
+            document.getElementById('cart-modal').style.display = 'none';
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+
+        function switchTab(method) {
+            document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.pay-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(method).classList.add('active');
+            currentPaymentMethod = method.toUpperCase();
+        }
+
+        function processPayment() {
+            const name = document.getElementById('cust-name').value || "Guest";
+            const email = document.getElementById('cust-email').value || "";
+            const phone = document.getElementById('cust-phone').value || "N/A";
+            const btn = document.querySelector('.pay-btn');
+
+            btn.innerHTML = "SENDING EMAIL...";
+
+            // 1. Prepare Data
+            const totalVal = cart.reduce((sum, item) => sum + item.price, 0);
+            const orderSummary = cart.map(i => `${i.name} (₹${i.price})`).join(', ');
+
+            // 2. Fill Hidden Email Form
+            document.getElementById('hidden-name').value = name;
+            document.getElementById('hidden-email').value = email;
+            document.getElementById('hidden-phone').value = phone;
+            document.getElementById('hidden-details').value = orderSummary;
+            document.getElementById('hidden-total').value = "₹" + totalVal;
+            document.getElementById('hidden-mode').value = currentPaymentMethod;
+
+            // 3. Send Email silently (AJAX)
+            const form = document.getElementById('order-email-form');
+            const formData = new FormData(form);
+            
+            fetch("https://formsubmit.co/krishnakumar941042@gmail.com", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => console.log("Email Sent"))
+            .catch(error => console.log("Email Error", error));
+
+            // 4. Show Receipt on Screen (Instant)
+            setTimeout(() => {
+                document.getElementById('payment-form-area').style.display = 'none';
+                document.getElementById('receipt-content').style.display = 'block';
+
+                document.getElementById('r-date').innerText = new Date().toLocaleString();
+                document.getElementById('r-name').innerText = name;
+                document.getElementById('r-email').innerText = email;
+                document.getElementById('r-phone').innerText = phone;
+                document.getElementById('r-mode').innerText = currentPaymentMethod;
+                document.getElementById('r-total').innerText = "₹" + totalVal;
+
+                document.getElementById('r-items').innerHTML = cart.map(item => {
+                    return `<tr><td>${item.name}</td><td>₹${item.price}</td></tr>`;
+                }).join('');
+
+                cart = [];
+                document.getElementById('cart-count').innerText = 0;
+                btn.innerHTML = "GENERATE BILL & ORDER";
+            }, 1000);
+        }
+
+        // --- CHATBOT & TILT ---
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function handleEnter(e) { if(e.key === "Enter") sendMessage(); }
+        function sendMessage() {
+            const input = document.getElementById('ai-input');
+            const text = input.value.toLowerCase();
+            const body = document.getElementById('chat-body');
+            body.innerHTML += `<div class="msg user">${input.value}</div>`;
+            input.value = "";
+            setTimeout(() => {
+                let r = "Consult a doctor.";
+                if(text.includes('fever')) r = "Take Dolo 650";
+                if(text.includes('cold')) r = "Take Benadryl";
+                if(text.includes('pain')) r = "Use Volini";
+                if(text.includes('hi')) r = "Hello!";
+                if(text.includes('vomiting')) r = "Use Vomikind tablet!";
+                if(text.includes('my hair is weak')) r = " if your hair have weak so can use evion 400mg capsule!";
+                body.innerHTML += `<div class="msg bot">${r}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 500);
+        }
+        
+        document.addEventListener('mousemove', (e) => {
+            document.querySelectorAll('.tilt-element').forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if(rect.top < window.innerHeight && rect.bottom > 0) {
+                    const x = (e.clientX - rect.left - rect.width/2) / 50; 
+                    const y = (e.clientY - rect.top - rect.height/2) / 50;
+                    el.style.transform = `perspective(1000px) rotateX(${-y}deg) rotateY(${x}deg)`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
